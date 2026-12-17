@@ -1,4 +1,4 @@
-# Context Picker
+# Agent Context Picker
 
 The action and command open a window-scoped side panel (or a detached extension window bound to a tab) and toggle a dynamically injected isolated script. A small main-world probe may inspect runtime component metadata on selection only. Treat its response as untrusted strings.
 

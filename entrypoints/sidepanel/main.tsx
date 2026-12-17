@@ -403,7 +403,7 @@ function App() {
       <header className="split px-4 py-3 border-b">
         <h1 className="row font-semibold text-[14px]">
           <img src="/icon/32.png" width="23" alt="" />
-          Context Picker
+          Agent Context Picker
         </h1>
         <Icon label="Settings" run={() => set(!settings)}>
           {settings ? <X /> : <Settings2 />}

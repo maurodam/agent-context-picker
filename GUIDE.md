@@ -1,4 +1,4 @@
-# Context Picker
+# Agent Context Picker
 
 Build a frontend change request from live DOM elements. Select a card and a button, add instructions, then copy everything into your coding assistant. All capture and formatting runs locally. No account, API key or backend is needed.
 
@@ -7,7 +7,7 @@ Build a frontend change request from live DOM elements. Select a card and a butt
 1. Unzip the release into a permanent directory, or build from source below.
 2. Open `brave://extensions` and enable **Developer mode**.
 3. Choose **Load unpacked** and select the directory containing `manifest.json`. For a local build this is `.output/chrome-mv3`. On macOS press Cmd+Shift+. in the file chooser to show hidden directories.
-4. Pin Context Picker. Visit an ordinary HTTP(S) page and click its toolbar icon. The gesture grants access to the current tab and starts picking. Repeat after cross-origin navigation. Reload previously open pages after reloading the extension.
+4. Pin Agent Context Picker. Visit an ordinary HTTP(S) page and click its toolbar icon. The gesture grants access to the current tab and starts picking. Repeat after cross-origin navigation. Reload previously open pages after reloading the extension.
 
 Targets desktop Brave and Chromium browsers with MV3 scripting and session storage. Chromium uses `chrome://extensions`. When the side panel API is unavailable or opening fails, a detached window stays bound to the original tab. If a browser accepts the open request but hides the panel, open **Settings → Open detached panel** from the panel when visible. Browser UI, web stores and other protected pages block injection. File URLs require browser-level file access. Firefox and Safari are untested.
 
@@ -49,7 +49,7 @@ npm run e2e
 npm run zip
 ```
 
-The unpacked directory is `.output/chrome-mv3`. WXT writes the distributable archive to `.output/context-picker-1.0.0-chrome.zip`.
+The unpacked directory is `.output/chrome-mv3`. WXT writes the distributable archive to `.output/agent-context-picker-1.0.0-chrome.zip`.
 
 Vitest uses jsdom. Playwright launches a persistent Chromium context with a disposable profile, loads a temporary build copy and serves `tests/fixture.html` through a local route. That copy alone adds host access for 127.0.0.1 to simulate a user grant. It exercises the real worker, detached panel, injected picker, clipboard, keyboard navigation, configuration and storage. The test writes to the system clipboard. Run against an installed Brave binary on macOS with
 
