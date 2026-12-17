@@ -11,14 +11,19 @@ import {
 import { probe } from "../lib/framework";
 export default defineBackground(() => {
   const store = chrome.storage.session;
-  const queues = new Map<number, Promise<void>>();
+  const queues = new Map<number, Promise<Session | null>>();
+  const read = async (id: number) =>
+    ((await store.get(sessionKey(id)))[sessionKey(id)] as Session) || initial;
   function update(id: number, fn: (s: Session) => Session | null) {
     const key = sessionKey(id);
-    const job = (queues.get(id) || Promise.resolve())
-      .catch(() => {})
+    const job = (queues.get(id) || Promise.resolve(null))
+      .catch(() => null)
       .then(async () => {
-        const next = fn(((await store.get(key))[key] as Session) || initial);
-        if (!next) return store.remove(key);
+        const next = fn(await read(id));
+        if (!next) {
+          await store.remove(key);
+          return null;
+        }
         try {
           await store.set({ [key]: next });
         } catch {
@@ -26,6 +31,7 @@ export default defineBackground(() => {
             "Session storage full. Clear selections or pick a smaller element.",
           );
         }
+        return next;
       });
     queues.set(id, job);
     const release = () => {
@@ -36,7 +42,9 @@ export default defineBackground(() => {
   }
   const post = (id: number, msg: Control) =>
     chrome.tabs.sendMessage(id, msg, { frameId: 0 });
-  async function toggle(id: number) {
+  async function toggle(tab: chrome.tabs.Tab) {
+    const id = tab.id;
+    if (id === undefined) return;
     try {
       try {
         await post(id, { type: "ping" });
@@ -47,54 +55,36 @@ export default defineBackground(() => {
         });
       }
       await post(id, { type: "toggle" });
+      await chrome.action.setBadgeText({ tabId: id, text: "" });
+      await chrome.action.setTitle({
+        tabId: id,
+        title: "Toggle Agent Context Picker",
+      });
     } catch {
-      await update(id, (s) => ({
-        ...s,
-        active: false,
-        error:
+      await chrome.action.setBadgeText({ tabId: id, text: "!" });
+      await chrome.action.setTitle({
+        tabId: id,
+        title:
           "Open a normal webpage and click the extension icon to grant access.",
-      }));
+      });
     }
   }
-  function launch(tab: chrome.tabs.Tab) {
-    const id = tab.id;
-    if (id === undefined) return;
-    const fallback = () =>
-      chrome.windows.create({
-        type: "popup",
-        url: chrome.runtime.getURL("sidepanel.html?tab=" + id),
-        width: 410,
-        height: 790,
-      });
-    if (chrome.sidePanel?.open)
-      void chrome.sidePanel.open({ windowId: tab.windowId }).catch(fallback);
-    else void fallback();
-    void toggle(id);
-  }
-  chrome.action.onClicked.addListener(launch);
+  chrome.action.onClicked.addListener((tab) => void toggle(tab));
   chrome.commands.onCommand.addListener((name, tab) => {
-    if (name === "toggle-picker" && tab) launch(tab);
+    if (name === "toggle-picker" && tab) void toggle(tab);
   });
   chrome.tabs.onRemoved.addListener((id) => void update(id, () => null));
-  chrome.tabs.onUpdated.addListener((id, info) => {
-    if (info.status === "loading")
-      void update(id, (s) =>
-        s.active ? { ...s, active: false } : s === initial ? null : s,
-      );
-  });
   async function handle(
     m: RequestMessage,
     sender: chrome.runtime.MessageSender,
   ) {
-    if ("tab" in m) {
-      if (!sender.url?.startsWith(chrome.runtime.getURL("sidepanel.html")))
-        return;
-      if (m.type === "edit") return update(m.tab, (s) => edit(s, m.action));
-      if (m.type === "toggle") return toggle(m.tab);
-      return post(m.tab, m).catch(() => false);
-    }
     const id = sender.tab?.id;
     if (id === undefined || sender.frameId !== 0) return;
+    if (m.type === "options") return chrome.runtime.openOptionsPage();
+    if (m.type === "session") return read(id);
+    if (m.type === "edit") return update(id, (s) => edit(s, m.action));
+    if (m.type === "capture")
+      return update(id, (s) => ({ ...s, items: [...s.items, m.item] }));
     if (m.type === "probe") {
       const result = await chrome.scripting.executeScript({
         target: { tabId: id },
@@ -111,13 +101,7 @@ export default defineBackground(() => {
         JSON.stringify(f).length < 1500
       )
         return f;
-      return;
     }
-    return update(id, (s) =>
-      m.type === "active"
-        ? { ...s, active: m.active, error: m.error || "" }
-        : { ...s, error: "", items: [...s.items, m.item] },
-    );
   }
   chrome.runtime.onMessage.addListener((m: RequestMessage, sender, reply) => {
     handle(m, sender).then(

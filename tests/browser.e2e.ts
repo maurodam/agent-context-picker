@@ -1,7 +1,7 @@
 import { test, expect, chromium } from "@playwright/test";
 import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-test("persistent extension workflow", async ({ browserName }, info) => {
+test("floating toolbar workflow", async ({ browserName }, info) => {
   expect(browserName).toBe("chromium");
   const dir = info.outputPath("extension");
   cpSync(resolve(".output/chrome-mv3"), dir, { recursive: true });
@@ -17,12 +17,14 @@ test("persistent extension workflow", async ({ browserName }, info) => {
     channel: "chromium",
     executablePath: process.env.BROWSER_PATH,
     headless: true,
+    viewport: { width: 1200, height: 720 },
     args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
   });
   try {
     const worker =
       ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
     const page = ctx.pages()[0] || (await ctx.newPage());
+    page.on("pageerror", (e) => console.log(e.message));
     await page.route("http://127.0.0.1/**", (r) =>
       r.fulfill({
         path: resolve("tests/fixture.html"),
@@ -35,106 +37,89 @@ test("persistent extension workflow", async ({ browserName }, info) => {
         (await chrome.tabs.query({ url: "http://127.0.0.1/*" }))[0]?.id,
     );
     expect(tab).toBeTruthy();
-    const panel = await ctx.newPage();
-    panel.on("pageerror", (e) => console.log(e.message));
-    await panel.setViewportSize({ width: 370, height: 820 });
-    await panel.goto(
-      "chrome-extension://" +
-        new URL(worker.url()).host +
-        "/sidepanel.html?tab=" +
+    // Same path as the toolbar icon: inject on demand, then toggle.
+    const toggle = () =>
+      worker.evaluate(async (id) => {
+        try {
+          await chrome.tabs.sendMessage(id!, { type: "ping" });
+        } catch {
+          await chrome.scripting.executeScript({
+            target: { tabId: id! },
+            files: ["content-scripts/content.js"],
+          });
+        }
+        await chrome.tabs.sendMessage(id!, { type: "toggle" });
+      }, tab);
+    const stored = () =>
+      worker.evaluate(
+        async (id) =>
+          (await chrome.storage.session.get("tab-" + id))["tab-" + id] as {
+            items: { tag: string; note?: string }[];
+          },
         tab,
-    );
-    const button = (name: string) =>
-      panel.getByRole("button", { name, exact: true });
-    await expect(button("Smart")).toHaveAttribute("aria-pressed", "true");
-    await button("Pick").click();
-    await expect(button("Stop")).toBeVisible();
-    await page.bringToFront();
-    await page.locator("#edit").hover();
-    await expect(page.locator("html > div")).toBeAttached();
-    await page.locator("#edit").click();
-    await expect(page.locator("#edit")).toBeVisible();
-    await panel.bringToFront();
-    await expect(panel.getByLabel("Context preview")).toHaveCount(0);
-    await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
-    const copyContext = async () => {
-      await panel.evaluate(() => navigator.clipboard.writeText(""));
-      await button("Copy Context").click();
-      await expect
-        .poll(() => panel.evaluate(() => navigator.clipboard.readText()))
-        .not.toBe("");
-      await expect(panel.getByText("Copied", { exact: true })).toBeVisible();
-      return panel.evaluate(() => navigator.clipboard.readText());
-    };
-    const single = await copyContext();
-    expect(single).toContain("## Selected element 1");
-    expect(single).toContain("order-card");
-    expect(single).not.toContain("onclick");
-    expect(single).not.toContain("Computed styles");
-    await button("Balanced").click();
-    const balanced = await copyContext();
-    expect(balanced).toContain("Computed styles");
-    await button("Full").click();
-    const full = await copyContext();
-    expect(full).toContain("### Computed styles");
-    expect(single.length).toBeLessThan(balanced.length);
-    expect(balanced.length).toBeLessThan(full.length);
-    console.log(
-      "Estimated tokens for Smart, Balanced, Full:",
-      [single, balanced, full].map((x) => Math.ceil(x.length / 4)),
-    );
-    await button("Smart").click();
-    await panel.evaluate(async () => {
-      await Promise.all(
-        document.getAnimations().map((a) => a.finished.catch(() => {})),
       );
-    });
-    await panel.screenshot({ path: info.outputPath("panel.png") });
-    await button("Pick").click();
-    await expect(button("Stop")).toBeVisible();
-    await page.bringToFront();
-    await page.locator("span").click({ modifiers: ["Shift"] });
-    await page.locator("form input").click();
-    await panel.bringToFront();
-    await expect(panel.locator("article")).toHaveCount(3);
-    const multiple = await copyContext();
-    expect(multiple).toContain("Selected element 3");
-    expect(multiple).not.toContain("private");
-    await button("Context options").click();
-    await panel.getByLabel("XPath").check();
-    await panel.getByLabel("Export format").selectOption("JSON");
-    const instructions = panel.getByLabel("Instructions", { exact: false });
-    await instructions.fill("Update layout");
-    const result = JSON.parse(await copyContext());
-    expect(result.instructions).toBe("Update layout");
-    expect(result.elements[0].XPath).toContain("button");
-    await button("Balanced").click();
-    await button("Settings").click();
-    await panel.getByLabel("Theme").selectOption("Dark");
-    await panel.reload();
-    await expect(button("Balanced")).toHaveAttribute("aria-pressed", "true");
-    await button("Settings").click();
-    await expect(panel.getByLabel("Theme")).toHaveValue("Dark");
-    await button("Settings").click();
-    await button("Context options").click();
-    await expect(panel.getByLabel("Export format")).toHaveValue("JSON");
-    await expect(instructions).toHaveValue("Update layout");
-    await button("Clear selections").click();
-    await expect(button("Copy Context")).toBeDisabled();
-    await button("Pick").click();
-    await expect(button("Stop")).toBeVisible();
-    await page.bringToFront();
+    await toggle();
+    await expect(page.locator("html > div")).toBeAttached();
     await page.locator("#edit").hover();
-    await page.keyboard.press("ArrowUp");
+    await page.locator("#edit").click();
+    // The page handler must not run while picking.
+    await expect(page.locator("#edit")).toBeVisible();
+    await page.keyboard.type("Make this text bigger with a gradient");
+    await page.screenshot({ path: info.outputPath("popup.png") });
     await page.keyboard.press("Enter");
-    await panel.bringToFront();
-    expect(await copyContext()).toContain("<article>");
-    await button("Pick").click();
-    await expect(button("Stop")).toBeVisible();
-    await page.bringToFront();
+    await expect
+      .poll(async () => (await stored())?.items.map((x) => x.note))
+      .toEqual(["Make this text bigger with a gradient"]);
+    // Element mode stops after one request: page clicks work again.
+    await page.locator("span").click();
+    expect((await stored()).items).toHaveLength(1);
+    // Controls of the bottom-right bar, from its bottom edge.
+    const x = 1200 - 16 - 6 - 18;
+    const copyY = 720 - 16 - 6 - (36 + 2) * 3 - (7 + 2) * 2 - 18;
+    const pencilY = copyY - (36 + 2) * 2;
+    // Shift + click keeps picking; Escape cancels a popup.
+    await page.mouse.click(x, pencilY);
+    await page.locator("span").click({ modifiers: ["Shift"] });
+    await page.keyboard.type("Align right");
+    await page.keyboard.press("Enter");
+    await page.locator("form input").click();
     await page.keyboard.press("Escape");
-    await panel.bringToFront();
-    await expect(button("Pick")).toBeVisible();
+    await page.locator("form textarea").click({ modifiers: ["Shift"] });
+    await page.keyboard.type("Rounded corners");
+    await page.keyboard.press("Enter");
+    await expect
+      .poll(async () => (await stored()).items.map((x) => x.note))
+      .toEqual([
+        "Make this text bigger with a gradient",
+        "Align right",
+        "Rounded corners",
+      ]);
+    await page.mouse.move(10, 10);
+    await page.screenshot({ path: info.outputPath("toolbar.png") });
+    await ctx.grantPermissions(["clipboard-read", "clipboard-write"], {
+      origin: "http://127.0.0.1",
+    });
+    await page.mouse.click(x, copyY);
+    await expect
+      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .toContain("Selected element 3");
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    for (const note of [
+      "Make this text bigger with a gradient",
+      "Align right",
+      "Rounded corners",
+    ])
+      expect(text).toContain(note);
+    expect(text).toContain("order-card");
+    expect(text).not.toContain("private");
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: info.outputPath("copied.png") });
+    await page.mouse.click(x, copyY - 38);
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: info.outputPath("queue.png") });
+    await page.keyboard.press("Escape");
+    await toggle();
+    await expect(page.locator("html > div")).not.toBeAttached();
   } finally {
     await ctx.close();
   }

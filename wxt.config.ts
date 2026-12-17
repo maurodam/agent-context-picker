@@ -11,7 +11,7 @@ export default defineConfig({
       extension_pages:
         "default-src 'self'; script-src 'self'; object-src 'none'; connect-src 'none'; style-src 'self' 'unsafe-inline'; frame-src 'none'; base-uri 'none'",
     },
-    permissions: ["activeTab", "scripting", "storage", "sidePanel"],
+    permissions: ["activeTab", "scripting", "storage"],
     action: { default_title: "Toggle Agent Context Picker" },
     commands: {
       "toggle-picker": {

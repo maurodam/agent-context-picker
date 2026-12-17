@@ -11,11 +11,10 @@
     "typecheck": "wxt prepare && tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "demo": "node scripts/record-demo.mjs"
   },
   "dependencies": {
-    "@radix-ui/react-slot": "^1.5.3",
-    "class-variance-authority": "^0.7.1",
     "lucide-react": "^1.93.0",
     "motion": "^15.0.3",
     "prettier": "^3.10.3",
@@ -39,5 +38,22 @@
     "typescript-eslint": "^8.76.0",
     "vitest": "^4.1.12",
     "wxt": "^0.21.5"
-  }
+  },
+  "description": "Select elements on a live web page and copy their HTML, selectors and optional CSS into a prompt for your coding assistant. Everything runs locally, with no account or API key.",
+  "main": "eslint.config.js",
+  "directories": {
+    "doc": "docs",
+    "lib": "lib",
+    "test": "tests"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maurodam/agent-context-picker.git"
+  },
+  "keywords": [],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/maurodam/agent-context-picker/issues"
+  },
+  "homepage": "https://github.com/maurodam/agent-context-picker#readme"
 }

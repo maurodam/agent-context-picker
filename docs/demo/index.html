@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lumen · Analytics for small teams</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        color: #1f2430;
+        background: #f7f8fb;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 56px;
+        background: #fff;
+        border-bottom: 1px solid #e7e9ef;
+      }
+      .logo {
+        font-weight: 800;
+        font-size: 20px;
+        letter-spacing: -0.02em;
+      }
+      .logo span {
+        color: #4f46e5;
+      }
+      nav ul {
+        display: flex;
+        gap: 28px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        color: #5b6273;
+        font-size: 15px;
+      }
+      .hero {
+        padding: 64px 56px 40px;
+        max-width: 860px;
+      }
+      .eyebrow {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 99px;
+        background: #eef0ff;
+        color: #4f46e5;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      h1 {
+        font-size: 44px;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin: 16px 0 14px;
+      }
+      .lead {
+        font-size: 18px;
+        color: #5b6273;
+        margin: 0 0 28px;
+        max-width: 640px;
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+      }
+      .btn {
+        border: 0;
+        font: inherit;
+        font-weight: 600;
+        padding: 12px 22px;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: #4f46e5;
+        color: #fff;
+      }
+      .btn-ghost {
+        background: transparent;
+        color: #1f2430;
+        border: 1px solid #d5d9e3;
+        border-radius: 8px;
+      }
+      .features {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        padding: 12px 56px 56px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e7e9ef;
+        border-radius: 14px;
+        padding: 22px;
+      }
+      .card h3 {
+        margin: 10px 0 6px;
+        font-size: 17px;
+      }
+      .card p {
+        margin: 0;
+        color: #5b6273;
+        font-size: 14px;
+      }
+      .icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: #eef0ff;
+        color: #4f46e5;
+        font-weight: 800;
+      }
+      .price {
+        font-size: 28px;
+        font-weight: 800;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="logo">lu<span>men</span></div>
+      <ul>
+        <li>Product</li>
+        <li>Pricing</li>
+        <li>Customers</li>
+        <li>Docs</li>
+      </ul>
+      <button class="btn btn-ghost">Sign in</button>
+    </nav>
+    <main>
+      <section class="hero">
+        <span class="eyebrow">New · Live dashboards</span>
+        <h1 class="hero-title">Analytics your whole team can read</h1>
+        <p class="lead">
+          Lumen turns raw events into clear, shareable dashboards in minutes. No
+          SQL, no data team, no waiting.
+        </p>
+        <div class="actions">
+          <button class="btn btn-primary" id="start">Start free trial</button>
+          <button class="btn btn-ghost">Book a demo</button>
+        </div>
+      </section>
+      <section class="features">
+        <article class="card">
+          <div class="icon">⚡</div>
+          <h3>Real-time</h3>
+          <p>Events appear on your dashboards within seconds.</p>
+        </article>
+        <article class="card">
+          <div class="icon">◎</div>
+          <h3>Goals &amp; funnels</h3>
+          <p>Track conversions across every step of your product.</p>
+        </article>
+        <article class="card pricing">
+          <div class="icon">€</div>
+          <h3>Team plan</h3>
+          <p>Unlimited dashboards for up to 10 people.</p>
+          <div class="price">€29 / month</div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

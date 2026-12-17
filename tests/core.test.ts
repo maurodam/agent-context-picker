@@ -165,3 +165,28 @@ it("keeps a button label when summarizing a large icon", async () => {
     '"/></svg>Save changes</button>';
   expect(await build([x], "", defaults)).toContain("Save changes");
 });
+
+it("exports each element's request in queue order", async () => {
+  const a = { ...inspect(last(), defaults), note: "Make this text bigger" };
+  const b = { ...inspect(last(), defaults), note: "Use a gradient color" };
+  const md = await build([a, b], "", defaults);
+  expect(md.indexOf("Make this text bigger")).toBeLessThan(
+    md.indexOf("Use a gradient color"),
+  );
+  expect(md).toContain("Request: Make this text bigger");
+  const full = await build([a], "", { ...defaults, profile: "Full" });
+  expect(full).toContain("### Request\n\nMake this text bigger");
+  const json = JSON.parse(
+    await build([a], "", { ...defaults, format: "JSON" }),
+  );
+  expect(json.elements[0].Request).toBe("Make this text bigger");
+  const noted = edit(
+    { ...initial, items: [a] },
+    {
+      op: "note",
+      key: a.key,
+      value: "Changed",
+    },
+  );
+  expect(noted.items[0]?.note).toBe("Changed");
+});

@@ -72,45 +72,47 @@ export type Snapshot = {
   blocked: number;
   framework?: Framework;
   warnings: string[];
+  /** The user's change request for this element, typed in the note popup. */
+  note?: string;
 };
 export type Session = {
   items: Snapshot[];
   instructions: string;
-  active: boolean;
-  error: string;
 };
 export const initial: Session = {
   items: [],
   instructions: "",
-  active: false,
-  error: "",
 };
 export type Edit =
   | { op: "clear" }
   | { op: "instructions"; value: string }
+  | { op: "note"; key: string; value: string }
   | { op: "remove" | "up" | "down" | "visibility"; key: string };
 export function edit(s: Session, a: Edit): Session {
   if (a.op === "instructions") return { ...s, instructions: a.value };
-  if (a.op === "clear") return { ...s, items: [], error: "" };
+  if (a.op === "clear") return { ...s, items: [] };
   const items = s.items.slice(),
     i = items.findIndex((x) => x.key === a.key);
   if (i < 0) return s;
   if (a.op === "remove") items.splice(i, 1);
+  else if (a.op === "note") items[i] = { ...items[i]!, note: a.value };
   else if (a.op === "visibility")
     items[i] = { ...items[i]!, visible: !items[i]!.visible };
   else {
     const j = i + (a.op === "up" ? -1 : 1);
     if (items[j]) [items[i], items[j]] = [items[j]!, items[i]!];
   }
-  return { ...s, items, error: "" };
+  return { ...s, items };
 }
-export type Control =
-  { type: "toggle" } | { type: "focus"; key?: string } | { type: "ping" };
+/** Worker → document. */
+export type Control = { type: "toggle" } | { type: "ping" };
+/** Document → worker. The sender tab owns the session. */
 export type RequestMessage =
-  | ({ tab: number } & (Control | { type: "edit"; action: Edit }))
-  | { type: "active"; active: boolean; error?: string }
+  | { type: "session" }
+  | { type: "edit"; action: Edit }
   | { type: "capture"; item: Snapshot }
-  | { type: "probe"; selector: string };
+  | { type: "probe"; selector: string }
+  | { type: "options" };
 export function send<T = void>(msg: RequestMessage): Promise<T> {
   return chrome.runtime.sendMessage(msg);
 }

@@ -61,6 +61,7 @@ export async function build(items: Snapshot[], instructions: string, p: Prefs) {
                 : undefined;
         const fw = x.framework;
         return {
+          ...(x.note?.trim() && { Request: x.note.trim() }),
           ...(f.url &&
             (full
               ? { "Page URL": x.url, "Page title": x.title }
@@ -116,6 +117,7 @@ export async function build(items: Snapshot[], instructions: string, p: Prefs) {
     parts.push((md ? "## " : "") + "Selected element " + (i + 1));
     if (!full) {
       const lines = Object.entries(element).map(([key, v]) => {
+        if (key === "Request") return key + ": " + String(v);
         if (key.includes("HTML"))
           return md ? key + "\n" + fence(String(v), "html") : key + "\n" + v;
         if (key === "Computed styles")
@@ -139,6 +141,10 @@ export async function build(items: Snapshot[], instructions: string, p: Prefs) {
       return;
     }
     for (const [key, value] of Object.entries(element)) {
+      if (key === "Request") {
+        parts.push((md ? "### " : "") + key + "\n\n" + value);
+        continue;
+      }
       const css = key.includes("styles") || key.includes("rules");
       const content =
         typeof value === "string"

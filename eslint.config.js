@@ -13,4 +13,20 @@ export default [
   js.configs.recommended,
   ...ts.configs.recommended,
   { rules: { "no-empty": ["error", { allowEmptyCatch: true }] } },
+  {
+    // Node script that also runs code inside the browser page and worker.
+    files: ["scripts/**/*.mjs"],
+    languageOptions: {
+      globals: Object.fromEntries(
+        [
+          "URL",
+          "addEventListener",
+          "chrome",
+          "console",
+          "document",
+          "navigator",
+        ].map((name) => [name, "readonly"]),
+      ),
+    },
+  },
 ];
