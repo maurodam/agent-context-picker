@@ -66,4 +66,8 @@ HTML
 ```
 ````
 
+## Credits
+
+Agent Context Picker was inspired by [Visual Annotator](https://github.com/wernerstrauch/visual-annotator) by [@wernerstrauch](https://github.com/wernerstrauch).
+
 [Full guide](GUIDE.md) · [Architecture](ARCHITECTURE.md) · [MIT license](LICENSE)
