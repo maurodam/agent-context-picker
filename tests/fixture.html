@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8" /><title>Orders</title>
+<style>
+  main {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+  }
+  article {
+    display: flex;
+    padding: 24px;
+  }
+  button {
+    background: blue;
+    color: white;
+  }
+</style>
+<main ng-version="20">
+  <order-card
+    ><article>
+      <button id="edit" onclick="this.remove()">Update order</button
+      ><span>Ready</span>
+    </article></order-card
+  >
+  <form>
+    <input name="email" value="private@example.org" /><textarea>
+private note</textarea>
+  </form>
+</main>
+<button onclick="document.querySelector('article').replaceChildren('Updated')">
+  Replace
+</button>

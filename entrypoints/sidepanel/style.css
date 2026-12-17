@@ -1,0 +1,102 @@
+@import "tailwindcss";
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fff, #18191e);
+  --ink: light-dark(#20232a, #f1f3f6);
+  --muted: light-dark(#606978, #adb4c1);
+  --line: light-dark(#e1e4e9, #34373f);
+  --soft: light-dark(#f5f7fa, #22252d);
+  --accent: light-dark(#1d55cf, #91b7ff);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+* {
+  border-color: var(--line);
+}
+body {
+  font-size: 13px;
+  min-width: 265px;
+}
+button,
+select,
+input[type="checkbox"] {
+  cursor: pointer;
+}
+svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+select,
+input:not([type="checkbox"]),
+textarea,
+pre {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 7px 9px;
+  min-width: 0;
+}
+select {
+  max-width: 54%;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+  display: block;
+}
+input[type="checkbox"] {
+  accent-color: #2563eb;
+  width: 14px;
+  height: 14px;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+h2 {
+  font-weight: 600;
+}
+pre,
+code {
+  font:
+    12px/1.55 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+pre {
+  overflow: auto;
+  max-height: 34vh;
+  user-select: text;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+.accent {
+  color: var(--accent);
+}
+section {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--line);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
