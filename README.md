@@ -2,6 +2,8 @@
 
 Select elements on a live web page and copy their HTML, selectors and optional CSS into a prompt for your coding assistant. Everything runs locally, with no account or API key.
 
+[Download the latest extension ZIP](https://github.com/maurodam/agent-context-picker/releases/latest/download/agent-context-picker.zip) · [Installation instructions](#install-in-chrome-or-brave)
+
 ![Demo: pick elements, write a request for each, copy the whole queue](docs/media/demo.gif)
 
 | Hover with a smooth outline                         | Write the request                         |
@@ -13,6 +15,13 @@ Select elements on a live web page and copy their HTML, selectors and optional C
 [Full-quality video (WebM)](docs/media/demo.webm) · Demo page: [`docs/demo/index.html`](docs/demo/index.html), regenerate the media with `npm run build && npm run demo`.
 
 ## Install in Chrome or Brave
+
+1. [Download agent-context-picker.zip](https://github.com/maurodam/agent-context-picker/releases/latest/download/agent-context-picker.zip) and extract it to a permanent folder. The **Source code** archives on GitHub are for developers.
+2. Open `chrome://extensions` or `brave://extensions` and enable **Developer mode**.
+3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
+4. Pin **Agent Context Picker** to the toolbar. Keep the extracted folder in place.
+
+### Build from source
 
 With Node.js 24 and npm installed, build the extension from source.
 

@@ -1,0 +1,35 @@
+name: Publish browser extension
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build and verify extension
+        run: |
+          npm run zip
+          cp .output/*-chrome.zip agent-context-picker.zip
+          unzip -t agent-context-picker.zip
+          unzip -p agent-context-picker.zip manifest.json | jq -e --arg tag "$GITHUB_REF_NAME" '.manifest_version == 3 and ("v" + .version == $tag)'
+      - name: Publish ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" agent-context-picker.zip --verify-tag \
+            --title "Agent Context Picker $GITHUB_REF_NAME" \
+            --notes "Download agent-context-picker.zip below and extract it. Enable Developer mode in Chrome or Brave extensions, then choose Load unpacked and select the folder containing manifest.json."
